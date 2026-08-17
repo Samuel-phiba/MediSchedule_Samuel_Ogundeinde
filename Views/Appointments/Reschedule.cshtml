@@ -1,0 +1,62 @@
+@model BookVm
+
+@{
+    ViewData["Title"] = "Reschedule Appointment";
+    var appointment = (Appointment)ViewBag.Appointment;
+}
+
+<div class="container section narrow">
+    <a asp-action="Index" class="back">
+        ← Back to appointments
+    </a>
+
+    <div class="panel">
+        <span class="eyebrow">CHANGE APPOINTMENT</span>
+
+        <h2>Reschedule appointment</h2>
+
+        <p>
+            <strong>@appointment.Doctor!.User!.FullName</strong><br />
+            @appointment.Doctor.Specialty · 30-minute appointment
+        </p>
+
+        <div class="alert alert-info">
+            Current time:
+            <strong>
+                @appointment.StartsAt.ToString("MMM d, yyyy 'at' h:mm tt")
+            </strong>
+        </div>
+
+        <form asp-action="Reschedule" method="post">
+            <input type="hidden" name="id" value="@appointment.Id" />
+            <input asp-for="DoctorId" type="hidden" />
+
+            <div asp-validation-summary="ModelOnly"
+                 class="text-danger"></div>
+
+            <label asp-for="StartsAt">New date and time</label>
+
+            <input asp-for="StartsAt"
+                   type="datetime-local"
+                   class="form-control"
+                   step="1800" />
+
+            <span asp-validation-for="StartsAt"
+                  class="text-danger"></span>
+
+            <label asp-for="Reason">Reason for visit</label>
+
+            <textarea asp-for="Reason"
+                      class="form-control"
+                      rows="4"></textarea>
+
+            <span asp-validation-for="Reason"
+                  class="text-danger"></span>
+
+            <button type="submit"
+                    class="btn btn-primary w-100 mt-3">
+                Confirm new appointment time
+            </button>
+        </form>
+    </div>
+</div>

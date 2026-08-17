@@ -1,0 +1,163 @@
+@model IEnumerable<Appointment>
+
+@{
+    ViewData["Title"] = "Appointments";
+}
+
+<div class="page-head">
+    <div class="container">
+        <span class="eyebrow">YOUR SCHEDULE</span>
+        <h1>Appointments</h1>
+        <p>Review and manage appointment details.</p>
+    </div>
+</div>
+
+<div class="container section">
+
+    @if (!Model.Any())
+    {
+        <div class="empty">
+            <h3>No appointments yet</h3>
+            <p>Your booked appointments will appear here.</p>
+
+            <a asp-controller="Doctors"
+               asp-action="Index"
+               class="btn btn-primary">
+                Find a doctor
+            </a>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive panel">
+            <table class="table align-middle">
+
+                <thead>
+                    <tr>
+                        <th>Date & time</th>
+                        <th>Doctor / Patient</th>
+                        <th>Reasons</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    @foreach (var a in Model)
+                    {
+                        <tr>
+                            <td>
+                                <strong>
+                                    @a.StartsAt.ToString("MMM d, yyyy")
+                                </strong>
+
+                                <br />
+
+                                <small>
+                                    @a.StartsAt.ToString("h:mm tt")
+                                </small>
+                            </td>
+
+                            <td>
+                                @if (User.IsInRole("Patient"))
+                                {
+                                    @a.Doctor!.User!.FullName
+                                }
+                                else
+                                {
+                                    @a.Patient!.FullName
+                                }
+                            </td>
+
+                            <td>
+                                @a.Reason
+
+                                @if (!string.IsNullOrWhiteSpace(a.DoctorNotes))
+                                {
+                                    <small class="d-block">
+                                        Notes: @a.DoctorNotes
+                                    </small>
+                                }
+                            </td>
+
+                            <td>
+                                <span class="status status-@a.Status.ToString().ToLower()">
+                                    @a.Status
+                                </span>
+                            </td>
+
+                            <td>
+                                @if (User.IsInRole("Patient") &&
+                                     a.Status != AppointmentStatus.Cancelled &&
+                                     a.Status != AppointmentStatus.Completed &&
+                                     a.StartsAt > DateTime.Now)
+                                {
+                                    <div class="d-flex gap-2">
+
+                                        <a asp-action="Reschedule"
+                                           asp-route-id="@a.Id"
+                                           class="btn btn-sm btn-outline-primary">
+                                            Reschedule
+                                        </a>
+
+                                        <form asp-action="Cancel" method="post">
+                                            <input type="hidden"
+                                                   name="id"
+                                                   value="@a.Id" />
+
+                                            <button type="submit"
+                                                    class="btn btn-sm btn-outline-danger"
+                                                    onclick="return confirm('Cancel this appointment?')">
+                                                Cancel
+                                            </button>
+                                        </form>
+
+                                    </div>
+                                }
+
+                                @if (User.IsInRole("Doctor") ||
+                                     User.IsInRole("Admin"))
+                                {
+                                    <form asp-action="Update"
+                                          method="post"
+                                          class="d-flex gap-1">
+
+                                        <input type="hidden"
+                                               name="id"
+                                               value="@a.Id" />
+
+                                        <select name="status"
+                                                class="form-select form-select-sm">
+
+                                            @foreach (var status in
+                                                Enum.GetValues<AppointmentStatus>())
+                                            {
+                                                <option value="@status"
+                                                        selected="@(status == a.Status)">
+                                                    @status
+                                                </option>
+                                            }
+
+                                        </select>
+
+                                        <input name="doctorNotes"
+                                               value="@a.DoctorNotes"
+                                               class="form-control form-control-sm"
+                                               placeholder="Doctor notes" />
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-primary">
+                                            Save
+                                        </button>
+
+                                    </form>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+
+            </table>
+        </div>
+    }
+</div>
